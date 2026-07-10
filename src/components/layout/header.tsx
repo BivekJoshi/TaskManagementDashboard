@@ -6,12 +6,12 @@ import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
 import { useAppDispatch } from '@/store/hooks'
-import { mobileNavToggled } from '@/store/slices/uiSlice'
+import { mobileNavToggled } from '@/store/slices/ui-slice'
 
 interface HeaderProps {
   title: string
   description?: string
-  /** Page-specific control, e.g. the "New task" button. */
+  /** Page-specific control, such as the "New task" button. */
   action?: React.ReactNode
 }
 

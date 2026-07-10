@@ -1,12 +1,12 @@
 import { AppShell } from '@/components/layout/app-shell'
-import { AuthGuard } from '@/features/auth/auth-guard'
+import { AuthGuard } from '@/features/auth/route-guards'
 
 /**
- * Route group for every signed-in surface. The parentheses keep `(app)` out of
- * the URL, so this layout wraps `/dashboard` and `/tasks` without nesting them
- * under a path segment.
+ * Wraps every signed-in surface. The parentheses keep `(app)` out of the URL, so
+ * this covers `/dashboard` and `/tasks` without nesting them under a path
+ * segment.
  */
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default function AppLayout({ children }: LayoutProps<'/'>) {
   return (
     <AuthGuard>
       <AppShell>{children}</AppShell>

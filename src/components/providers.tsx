@@ -11,11 +11,9 @@ import { persistor, store } from '@/store'
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ReduxProvider store={store}>
-      {/*
-       * `loading={null}` holds the tree back for the single tick it takes to
-       * read localStorage. Rendering children first would flash the login page
-       * at every already-authenticated user before rehydration corrects it.
-       */}
+      {/* `loading={null}` holds the tree back for the tick it takes to read
+          localStorage. Rendering children first would flash the login page at
+          every already-authenticated user. */}
       <PersistGate loading={null} persistor={persistor}>
         <ThemeProvider
           attribute="class"

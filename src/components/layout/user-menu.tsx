@@ -18,7 +18,7 @@ import {
 import { ROUTES } from '@/constants'
 import { api } from '@/services/api'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { loggedOut } from '@/store/slices/authSlice'
+import { loggedOut } from '@/store/slices/auth-slice'
 
 function initialsOf(name: string): string {
   return name
@@ -38,8 +38,8 @@ export function UserMenu() {
 
   function handleLogout() {
     dispatch(loggedOut())
-    // Without this the next user to sign in briefly sees the previous user's
-    // tasks, since the RTK Query cache outlives the auth slice.
+    // The RTK Query cache outlives the auth slice, so without this the next user
+    // to sign in briefly sees the previous user's tasks.
     dispatch(api.util.resetApiState())
     setConfirmOpen(false)
     router.replace(ROUTES.login)

@@ -27,7 +27,6 @@ function percentOf(part: number, whole: number): string {
   return `${Math.round((part / whole) * 100)}% of all tasks`
 }
 
-/** Data-driven so the four cards stay one component, not four near-copies. */
 const METRICS: Metric[] = [
   {
     key: 'total',
@@ -80,8 +79,8 @@ export function SummaryCards({ stats, isLoading = false }: SummaryCardsProps) {
             value={stats[metric.key]}
             icon={metric.icon}
             tone={metric.tone}
-            // Always pass a hint so the card reserves its height and the
-            // skeleton occupies exactly the space the text will.
+            // Always passed, so the card reserves its height and the skeleton
+            // occupies exactly the space the text will.
             hint={metric.hint(stats)}
             isLoading={isLoading}
           />

@@ -9,6 +9,7 @@ import {
   TableIcon,
   XIcon,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -28,49 +29,27 @@ import {
 import { PRIORITY_LABELS, SEARCH_DEBOUNCE_MS, STATUS_LABELS } from '@/constants'
 import { useDebouncedValue } from '@/hooks'
 import { fadeIn } from '@/lib/motion'
+import { hasActiveFilters } from '@/lib/tasks'
+import { cn } from '@/lib/utils'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
   filtersReset,
-  hasActiveFilters,
   priorityFilterChanged,
   searchChanged,
   sortOrderToggled,
   statusFilterChanged,
-} from '@/store/slices/filtersSlice'
-import { taskViewChanged } from '@/store/slices/preferencesSlice'
+} from '@/store/slices/filters-slice'
+import { taskViewChanged } from '@/store/slices/preferences-slice'
 import { TASK_PRIORITIES, TASK_STATUSES } from '@/types'
+import type { TaskView } from '@/types'
 
-export function TaskFiltersBar() {
-  const dispatch = useAppDispatch()
-  const filters = useAppSelector((state) => state.filters)
-  const taskView = useAppSelector((state) => state.preferences.taskView)
+const VIEW_OPTIONS: { view: TaskView; icon: LucideIcon; label: string }[] = [
+  { view: 'grid', icon: LayoutGridIcon, label: 'Grid view' },
+  { view: 'table', icon: TableIcon, label: 'Table view' },
+]
 
-  // The input holds its own value so typing never round-trips through Redux;
-  // only the settled value is dispatched. Seeded from the persisted filter.
-  const [draft, setDraft] = useState(filters.search)
-  const debouncedDraft = useDebouncedValue(draft, SEARCH_DEBOUNCE_MS)
-  const searchRef = useRef<HTMLInputElement>(null)
-
-  // Adjusting state during render, rather than in an effect, so the input never
-  // paints a stale value: `filtersReset` can fire from the empty state on the
-  // task list, not just the Clear button here.
-  const [lastStoreSearch, setLastStoreSearch] = useState(filters.search)
-  if (filters.search !== lastStoreSearch) {
-    setLastStoreSearch(filters.search)
-    if (filters.search === '') setDraft('')
-  }
-
-  useEffect(() => {
-    if (debouncedDraft !== filters.search) {
-      dispatch(searchChanged(debouncedDraft))
-    }
-    // `filters.search` is read but intentionally not a dependency: including it
-    // would re-run this whenever the store changed from elsewhere, undoing the
-    // reset we just synced above.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedDraft, dispatch])
-
-  // `/` focuses search, the way most task tools behave.
+/** Focuses the search box on `/`, the way most task tools behave. */
+function useSearchShortcut(ref: React.RefObject<HTMLInputElement | null>) {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null
@@ -81,13 +60,43 @@ export function TaskFiltersBar() {
 
       if (event.key === '/' && !isTyping) {
         event.preventDefault()
-        searchRef.current?.focus()
+        ref.current?.focus()
       }
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [ref])
+}
+
+export function TaskFiltersBar() {
+  const dispatch = useAppDispatch()
+  const filters = useAppSelector((state) => state.filters)
+  const taskView = useAppSelector((state) => state.preferences.taskView)
+
+  // The input owns its value so typing never round-trips through Redux; only the
+  // settled value is dispatched. Seeded from the persisted filter.
+  const [draft, setDraft] = useState(filters.search)
+  const debouncedDraft = useDebouncedValue(draft, SEARCH_DEBOUNCE_MS)
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  useSearchShortcut(searchRef)
+
+  // `filtersReset` can fire from the task list's empty state, not just the Clear
+  // button here, so the input has to follow the store back to empty. Only the
+  // empty case syncs: mirroring every store change would clobber keystrokes
+  // typed while the previous debounce was still in flight.
+  const [lastStoreSearch, setLastStoreSearch] = useState(filters.search)
+  if (filters.search !== lastStoreSearch) {
+    setLastStoreSearch(filters.search)
+    if (filters.search === '') setDraft('')
+  }
+
+  // Dispatching an unchanged value is a no-op: immer sees the same string and
+  // leaves the slice untouched, so no subscriber re-renders.
+  useEffect(() => {
+    dispatch(searchChanged(debouncedDraft))
+  }, [debouncedDraft, dispatch])
 
   const showClear = hasActiveFilters(filters)
   const ascending = filters.sortOrder === 'asc'
@@ -170,24 +179,28 @@ export function TaskFiltersBar() {
         </Tooltip>
 
         <div className="bg-muted flex items-center rounded-md p-0.5">
-          {(
-            [
-              ['grid', LayoutGridIcon, 'Grid view'],
-              ['table', TableIcon, 'Table view'],
-            ] as const
-          ).map(([view, Icon, label]) => (
-            <Button
-              key={view}
-              variant="ghost"
-              size="icon"
-              aria-label={label}
-              aria-pressed={taskView === view}
-              onClick={() => dispatch(taskViewChanged(view))}
-              className={cnView(taskView === view)}
-            >
-              <Icon className="size-4" aria-hidden />
-            </Button>
-          ))}
+          {VIEW_OPTIONS.map(({ view, icon: Icon, label }) => {
+            const isActive = taskView === view
+
+            return (
+              <Button
+                key={view}
+                variant="ghost"
+                size="icon"
+                aria-label={label}
+                aria-pressed={isActive}
+                onClick={() => dispatch(taskViewChanged(view))}
+                className={cn(
+                  'size-8',
+                  isActive
+                    ? 'bg-background text-foreground hover:bg-background shadow-sm'
+                    : 'text-muted-foreground hover:bg-transparent',
+                )}
+              >
+                <Icon className="size-4" aria-hidden />
+              </Button>
+            )
+          })}
         </div>
 
         <AnimatePresence initial={false}>
@@ -212,10 +225,4 @@ export function TaskFiltersBar() {
       </div>
     </div>
   )
-}
-
-function cnView(active: boolean): string {
-  return active
-    ? 'bg-background text-foreground size-8 shadow-sm hover:bg-background'
-    : 'text-muted-foreground size-8 hover:bg-transparent'
 }

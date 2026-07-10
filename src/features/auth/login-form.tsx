@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { Spinner } from '@/components/common/loading'
+import { FormField, errorId } from '@/components/common/form-field'
+import { Spinner } from '@/components/common/spinner'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -17,15 +18,14 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { APP_NAME, DEMO_CREDENTIALS, ROUTES } from '@/constants'
+import { normalizeError } from '@/lib/errors'
 import { EASE_OUT } from '@/lib/motion'
 import { credentialsSchema } from '@/lib/validation'
 import type { CredentialsInput } from '@/lib/validation'
-import { useLoginMutation } from '@/services/authApi'
+import { useLoginMutation } from '@/services/auth-api'
 import { useAppDispatch } from '@/store/hooks'
-import { credentialsReceived } from '@/store/slices/authSlice'
-import { normaliseError } from '@/utils'
+import { credentialsReceived } from '@/store/slices/auth-slice'
 
 export function LoginForm() {
   const [login, { isLoading }] = useLoginMutation()
@@ -49,9 +49,7 @@ export function LoginForm() {
       router.replace(ROUTES.dashboard)
     } catch (error) {
       toast.error('Could not sign you in', {
-        description: normaliseError(
-          error as Parameters<typeof normaliseError>[0],
-        ).message,
+        description: normalizeError(error).message,
       })
     }
   }
@@ -80,50 +78,34 @@ export function LoginForm() {
             noValidate
             className="grid gap-4"
           >
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+            <FormField id="email" label="Email" error={errors.email?.message}>
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
                 placeholder="you@example.com"
                 aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? 'email-error' : undefined}
+                aria-describedby={errors.email ? errorId('email') : undefined}
                 {...register('email')}
               />
-              {errors.email ? (
-                <p
-                  id="email-error"
-                  role="alert"
-                  className="text-destructive text-xs"
-                >
-                  {errors.email.message}
-                </p>
-              ) : null}
-            </div>
+            </FormField>
 
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
+            <FormField
+              id="password"
+              label="Password"
+              error={errors.password?.message}
+            >
               <Input
                 id="password"
                 type="password"
                 autoComplete="current-password"
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={
-                  errors.password ? 'password-error' : undefined
+                  errors.password ? errorId('password') : undefined
                 }
                 {...register('password')}
               />
-              {errors.password ? (
-                <p
-                  id="password-error"
-                  role="alert"
-                  className="text-destructive text-xs"
-                >
-                  {errors.password.message}
-                </p>
-              ) : null}
-            </div>
+            </FormField>
 
             <Button type="submit" disabled={isLoading} className="mt-2 w-full">
               {isLoading ? <Spinner label="Signing in" /> : null}
@@ -134,8 +116,8 @@ export function LoginForm() {
       </Card>
 
       <p className="text-muted-foreground mt-6 text-center text-xs">
-        Demo credentials are prefilled. Authentication is mocked — no account is
-        created.
+        Demo credentials are prefilled. Authentication is mocked, and no account
+        is created.
       </p>
     </motion.div>
   )

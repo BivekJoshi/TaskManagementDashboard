@@ -9,7 +9,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { EASE_OUT, springy } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-/** Tints are per-metric so the four cards stay scannable at a glance. */
 export type StatTone = 'neutral' | 'positive' | 'info' | 'critical'
 
 const TONE_CLASS: Record<StatTone, string> = {
@@ -19,6 +18,7 @@ const TONE_CLASS: Record<StatTone, string> = {
   critical: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
 }
 
+/** Counts up on mount. The visible span is decorative; screen readers get the settled number. */
 function AnimatedCount({ value }: { value: number }) {
   const count = useMotionValue(0)
   const rounded = useTransform(count, (latest) => Math.round(latest))
@@ -28,7 +28,6 @@ function AnimatedCount({ value }: { value: number }) {
     return () => controls.stop()
   }, [count, value])
 
-  // The live region reads the settled number; the motion span is decorative.
   return (
     <>
       <motion.span aria-hidden>{rounded}</motion.span>
@@ -74,9 +73,9 @@ export function StatCard({
                 <AnimatedCount value={value} />
               )}
             </div>
-            {/* The skeleton is a <div>, so it replaces the <p> rather than
-                nesting inside it — a <div> in a <p> is invalid HTML and the
-                browser's parser fix-up shows up as a hydration mismatch. */}
+            {/* The skeleton replaces the <p> rather than nesting inside it: a
+                <div> in a <p> is invalid HTML, and the browser's parser fix-up
+                surfaces as a hydration mismatch. */}
             {hint ? (
               isLoading ? (
                 <Skeleton className="mt-1 h-4 w-24" />

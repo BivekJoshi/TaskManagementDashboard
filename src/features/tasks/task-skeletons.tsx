@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
-/** Mirrors `TaskCard`'s geometry so the swap to real content doesn't jump. */
+/** Mirrors `TaskCard`'s geometry, so the swap to real content doesn't jump. */
 function TaskCardSkeleton() {
   return (
     <Card className="h-full">

@@ -17,8 +17,8 @@ export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
   const mounted = useMounted()
 
-  // Before hydration the resolved theme is unknown, so neither icon is correct.
-  // A same-sized placeholder keeps the header from shifting when it arrives.
+  // Before hydration neither icon is correct, since the resolved theme is
+  // unknown. A same-sized placeholder keeps the header from shifting.
   if (!mounted) return <Skeleton className="size-9 rounded-md" />
 
   const isDark = resolvedTheme === 'dark'

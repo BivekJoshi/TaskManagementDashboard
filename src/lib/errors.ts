@@ -1,15 +1,13 @@
-import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import type { SerializedError } from '@reduxjs/toolkit'
+import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 
 export type ApiError = FetchBaseQueryError | SerializedError
 
-interface NormalisedError {
+export interface NormalizedError {
   message: string
-  /** Distinguishes a dead connection from a server that answered badly. */
   variant: 'error' | 'offline'
 }
 
-/** Shape the mock API returns alongside a non-2xx status. */
 function readServerMessage(data: unknown): string | null {
   if (typeof data === 'object' && data !== null && 'message' in data) {
     const { message } = data as { message: unknown }
@@ -19,17 +17,19 @@ function readServerMessage(data: unknown): string | null {
 }
 
 /**
- * RTK Query hands back a union of a transport error, an HTTP error, and a
- * serialised thrown error. Collapse all three into one displayable message so
- * components never branch on error internals.
+ * RTK Query rejects with a union of a transport error, an HTTP error, and a
+ * serialized thrown error. Takes `unknown` rather than that union because
+ * `unwrap()` rejections arrive untyped at the call site.
  */
-export function normaliseError(error: ApiError | undefined): NormalisedError {
-  if (!error) {
+export function normalizeError(error: unknown): NormalizedError {
+  if (!error || typeof error !== 'object') {
     return { message: 'An unknown error occurred.', variant: 'error' }
   }
 
   if ('status' in error) {
-    switch (error.status) {
+    const { status, data } = error as FetchBaseQueryError & { data?: unknown }
+
+    switch (status) {
       case 'FETCH_ERROR':
         return {
           message:
@@ -46,19 +46,28 @@ export function normaliseError(error: ApiError | undefined): NormalisedError {
           message: 'The request took too long. Try again in a moment.',
           variant: 'error',
         }
-      default: {
-        const serverMessage = readServerMessage(error.data)
-        if (serverMessage) return { message: serverMessage, variant: 'error' }
+      default:
         return {
-          message: `The server responded with status ${error.status}.`,
+          message:
+            readServerMessage(data) ??
+            `The server responded with status ${status}.`,
           variant: 'error',
         }
-      }
     }
   }
 
+  const { message } = error as SerializedError
   return {
-    message: error.message ?? 'An unexpected error occurred.',
+    message: message ?? 'An unexpected error occurred.',
     variant: 'error',
   }
+}
+
+export function isNotFoundError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    error.status === 404
+  )
 }

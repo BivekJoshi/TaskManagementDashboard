@@ -14,17 +14,16 @@ import { PERSIST_KEY, PERSIST_VERSION } from '@/constants'
 import { api } from '@/services/api'
 
 import { storage } from './persist'
-import { rootReducer } from './rootReducer'
-import type { RootState } from './rootReducer'
+import { rootReducer } from './root-reducer'
+import type { RootState } from './root-reducer'
 
 const persistedReducer = persistReducer<RootState>(
   {
     key: PERSIST_KEY,
     version: PERSIST_VERSION,
     storage,
-    // Only these three survive a reload. `api` is excluded so the RTK Query
-    // cache is never rehydrated, and `ui` is excluded because dialog state
-    // should not outlive the session.
+    // `api` is excluded so a rehydrated cache never serves stale tasks, and `ui`
+    // so dialog state does not outlive the session.
     whitelist: ['auth', 'preferences', 'filters'],
   },
   rootReducer,

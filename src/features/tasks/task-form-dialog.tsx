@@ -6,7 +6,8 @@ import { Controller, useForm } from 'react-hook-form'
 import type { Control } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { Spinner } from '@/components/common/loading'
+import { FormField, errorId } from '@/components/common/form-field'
+import { Spinner } from '@/components/common/spinner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,7 +18,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -28,29 +28,32 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { PRIORITY_LABELS, STATUS_LABELS } from '@/constants'
 import { useCachedTask } from '@/hooks'
+import { todayAsInputValue } from '@/lib/date'
+import { normalizeError } from '@/lib/errors'
 import { taskDraftSchema } from '@/lib/validation'
 import type { TaskDraftInput } from '@/lib/validation'
 import {
   useCreateTaskMutation,
   useUpdateTaskMutation,
-} from '@/services/tasksApi'
+} from '@/services/tasks-api'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { taskFormClosed } from '@/store/slices/uiSlice'
+import { taskFormClosed } from '@/store/slices/ui-slice'
 import { TASK_PRIORITIES, TASK_STATUSES } from '@/types'
-import { normaliseError, todayAsInputValue } from '@/utils'
 
-const EMPTY_DRAFT: TaskDraftInput = {
-  title: '',
-  description: '',
-  status: 'todo',
-  priority: 'medium',
-  dueDate: todayAsInputValue(),
+/** A function, not a constant: `dueDate` must be today whenever the form opens. */
+function emptyDraft(): TaskDraftInput {
+  return {
+    title: '',
+    description: '',
+    status: 'todo',
+    priority: 'medium',
+    dueDate: todayAsInputValue(),
+  }
 }
 
 /**
  * A `Select` bound to a form field. `Controller` subscribes to this field alone,
- * which keeps the rest of the form from re-rendering on every keystroke — and
- * avoids `watch()`, whose returned function cannot be safely memoized.
+ * which keeps the rest of the form from re-rendering on every keystroke.
  */
 function SelectField<Name extends 'status' | 'priority'>({
   control,
@@ -66,8 +69,7 @@ function SelectField<Name extends 'status' | 'priority'>({
   labels: Record<TaskDraftInput[Name], string>
 }) {
   return (
-    <div className="grid gap-2">
-      <Label htmlFor={name}>{label}</Label>
+    <FormField id={name} label={label}>
       <Controller
         control={control}
         name={name}
@@ -86,14 +88,11 @@ function SelectField<Name extends 'status' | 'priority'>({
           </Select>
         )}
       />
-    </div>
+    </FormField>
   )
 }
 
-/**
- * Single dialog for both create and edit. `selectedTaskId` in the ui slice
- * decides which: null means create.
- */
+/** One dialog for both create and edit; a null `selectedTaskId` means create. */
 export function TaskFormDialog() {
   const dispatch = useAppDispatch()
   const open = useAppSelector((state) => state.ui.taskFormOpen)
@@ -106,15 +105,21 @@ export function TaskFormDialog() {
   const [updateTask, { isLoading: isUpdating }] = useUpdateTaskMutation()
   const isPending = isCreating || isUpdating
 
-  const { register, handleSubmit, reset, control, formState } =
-    useForm<TaskDraftInput>({
-      resolver: zodResolver(taskDraftSchema),
-      defaultValues: EMPTY_DRAFT,
-    })
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors },
+  } = useForm<TaskDraftInput>({
+    resolver: zodResolver(taskDraftSchema),
+    defaultValues: emptyDraft(),
+  })
 
-  // Reset on open so a reopened dialog never shows the previous task's values.
+  // Reset on open, so a reopened dialog never shows the previous task's values.
   useEffect(() => {
     if (!open) return
+
     reset(
       task
         ? {
@@ -124,7 +129,7 @@ export function TaskFormDialog() {
             priority: task.priority,
             dueDate: task.dueDate,
           }
-        : { ...EMPTY_DRAFT, dueDate: todayAsInputValue() },
+        : emptyDraft(),
     )
   }, [open, task, reset])
 
@@ -141,16 +146,10 @@ export function TaskFormDialog() {
     } catch (error) {
       toast.error(
         isEditing ? 'Could not update task' : 'Could not create task',
-        {
-          description: normaliseError(
-            error as Parameters<typeof normaliseError>[0],
-          ).message,
-        },
+        { description: normalizeError(error).message },
       )
     }
   }
-
-  const errors = formState.errors
 
   return (
     <Dialog
@@ -174,36 +173,32 @@ export function TaskFormDialog() {
           noValidate
           className="grid gap-4"
         >
-          <div className="grid gap-2">
-            <Label htmlFor="title">Title</Label>
+          <FormField id="title" label="Title" error={errors.title?.message}>
             <Input
               id="title"
               placeholder="Ship the release notes"
               aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? errorId('title') : undefined}
               {...register('title')}
             />
-            {errors.title ? (
-              <p role="alert" className="text-destructive text-xs">
-                {errors.title.message}
-              </p>
-            ) : null}
-          </div>
+          </FormField>
 
-          <div className="grid gap-2">
-            <Label htmlFor="description">Description</Label>
+          <FormField
+            id="description"
+            label="Description"
+            error={errors.description?.message}
+          >
             <Textarea
               id="description"
               rows={3}
               placeholder="Optional context, links, acceptance criteria…"
               aria-invalid={Boolean(errors.description)}
+              aria-describedby={
+                errors.description ? errorId('description') : undefined
+              }
               {...register('description')}
             />
-            {errors.description ? (
-              <p role="alert" className="text-destructive text-xs">
-                {errors.description.message}
-              </p>
-            ) : null}
-          </div>
+          </FormField>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
@@ -222,20 +217,19 @@ export function TaskFormDialog() {
             />
           </div>
 
-          <div className="grid gap-2">
-            <Label htmlFor="dueDate">Due date</Label>
+          <FormField
+            id="dueDate"
+            label="Due date"
+            error={errors.dueDate?.message}
+          >
             <Input
               id="dueDate"
               type="date"
               aria-invalid={Boolean(errors.dueDate)}
+              aria-describedby={errors.dueDate ? errorId('dueDate') : undefined}
               {...register('dueDate')}
             />
-            {errors.dueDate ? (
-              <p role="alert" className="text-destructive text-xs">
-                {errors.dueDate.message}
-              </p>
-            ) : null}
-          </div>
+          </FormField>
 
           <DialogFooter className="mt-2">
             <Button

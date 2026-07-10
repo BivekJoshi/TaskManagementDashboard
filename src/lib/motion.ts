@@ -1,11 +1,5 @@
 import type { Transition, Variants } from 'framer-motion'
 
-/**
- * One shared vocabulary of motion so every surface eases the same way.
- * Distances are small and durations short on purpose — the brief asks for
- * animation that aids orientation, not animation you notice.
- */
-
 export const EASE_OUT: Transition['ease'] = [0.16, 1, 0.3, 1]
 
 export const springy: Transition = {
@@ -14,7 +8,7 @@ export const springy: Transition = {
   damping: 30,
 }
 
-/** Route-level fade-and-rise. */
+/** Route-level fade and rise. */
 export const pageVariants: Variants = {
   hidden: { opacity: 0, y: 8 },
   visible: {
@@ -25,7 +19,7 @@ export const pageVariants: Variants = {
   exit: { opacity: 0, y: -4, transition: { duration: 0.15 } },
 }
 
-/** Parent of a list; staggers children as they mount. */
+/** Staggers its children as they mount. Pairs with `listItemVariants`. */
 export const listVariants: Variants = {
   hidden: {},
   visible: {
@@ -33,7 +27,6 @@ export const listVariants: Variants = {
   },
 }
 
-/** A single list item. Pairs with `listVariants` and `AnimatePresence`. */
 export const listItemVariants: Variants = {
   hidden: { opacity: 0, y: 12, scale: 0.98 },
   visible: {

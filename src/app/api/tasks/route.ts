@@ -1,41 +1,19 @@
 import { NextResponse } from 'next/server'
 
 import { taskDraftSchema } from '@/lib/validation'
+import { LATENCY_MS, delay, readJsonBody } from '@/server/http'
 import { createTask, listTasks } from '@/server/task-store'
 
-/** Enough delay for skeletons to be visible without feeling broken. */
-const LATENCY_MS = 400
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
 export async function GET() {
-  await sleep(LATENCY_MS)
+  await delay(LATENCY_MS)
   return NextResponse.json(listTasks())
 }
 
 export async function POST(request: Request) {
-  await sleep(LATENCY_MS)
+  await delay(LATENCY_MS)
 
-  let body: unknown
-  try {
-    body = await request.json()
-  } catch {
-    return NextResponse.json(
-      { message: 'Malformed JSON body' },
-      { status: 400 },
-    )
-  }
+  const { data, error } = await readJsonBody(request, taskDraftSchema)
+  if (error) return error
 
-  const parsed = taskDraftSchema.safeParse(body)
-  if (!parsed.success) {
-    return NextResponse.json(
-      {
-        message: 'Invalid task payload',
-        issues: parsed.error.issues.map((issue) => issue.message),
-      },
-      { status: 422 },
-    )
-  }
-
-  return NextResponse.json(createTask(parsed.data), { status: 201 })
+  return NextResponse.json(createTask(data), { status: 201 })
 }

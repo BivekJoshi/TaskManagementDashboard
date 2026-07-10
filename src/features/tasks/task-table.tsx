@@ -1,23 +1,8 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  CheckIcon,
-  MoreHorizontalIcon,
-  PencilIcon,
-  Trash2Icon,
-  UndoIcon,
-} from 'lucide-react'
 import Link from 'next/link'
 
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import {
   Table,
   TableBody,
@@ -27,18 +12,13 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { ROUTES } from '@/constants'
+import { TaskActionsMenu } from '@/features/tasks/task-actions-menu'
 import { PriorityBadge, StatusBadge } from '@/features/tasks/task-badges'
+import { formatDueDate, isOverdue } from '@/lib/date'
 import { cn } from '@/lib/utils'
-import { useUpdateTaskMutation } from '@/services/tasksApi'
-import { useAppDispatch } from '@/store/hooks'
-import { taskDeleteRequested, taskEditRequested } from '@/store/slices/uiSlice'
 import type { Task } from '@/types'
-import { formatDueDate, isOverdue } from '@/utils'
 
 function TaskRow({ task }: { task: Task }) {
-  const dispatch = useAppDispatch()
-  const [updateTask] = useUpdateTaskMutation()
-
   const isComplete = task.status === 'completed'
   const overdue = !isComplete && isOverdue(task.dueDate)
 
@@ -84,49 +64,7 @@ function TaskRow({ task }: { task: Task }) {
       </TableCell>
 
       <TableCell className="w-12 text-right">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8"
-              aria-label={`Actions for ${task.title}`}
-            >
-              <MoreHorizontalIcon className="size-4" aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44">
-            <DropdownMenuItem
-              onSelect={() =>
-                updateTask({
-                  id: task.id,
-                  status: isComplete ? 'todo' : 'completed',
-                })
-              }
-            >
-              {isComplete ? (
-                <UndoIcon className="size-4" aria-hidden />
-              ) : (
-                <CheckIcon className="size-4" aria-hidden />
-              )}
-              {isComplete ? 'Mark as to do' : 'Mark complete'}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => dispatch(taskEditRequested(task.id))}
-            >
-              <PencilIcon className="size-4" aria-hidden />
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={() => dispatch(taskDeleteRequested(task.id))}
-            >
-              <Trash2Icon className="size-4" aria-hidden />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <TaskActionsMenu task={task} />
       </TableCell>
     </motion.tr>
   )

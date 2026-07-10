@@ -6,8 +6,8 @@ import Link from 'next/link'
 import { NavLinks } from '@/components/layout/nav-links'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { APP_NAME, ROUTES } from '@/constants'
-import { mobileNavSet } from '@/store/slices/uiSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { mobileNavSet } from '@/store/slices/ui-slice'
 
 function Brand({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -24,7 +24,7 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-/** Persistent rail, desktop only. The mobile equivalent is `MobileSidebar`. */
+/** Persistent rail, desktop only. `MobileSidebar` is the small-screen equivalent. */
 export function Sidebar() {
   return (
     <aside className="bg-sidebar hidden w-60 shrink-0 flex-col gap-6 border-r p-4 lg:flex">
@@ -34,7 +34,6 @@ export function Sidebar() {
   )
 }
 
-/** Slide-in drawer for viewports below `lg`, driven by the ui slice. */
 export function MobileSidebar() {
   const open = useAppSelector((state) => state.ui.mobileNavOpen)
   const dispatch = useAppDispatch()

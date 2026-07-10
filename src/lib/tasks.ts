@@ -1,3 +1,4 @@
+import { DEFAULT_FILTERS } from '@/constants'
 import type { Task, TaskFilters, TaskStats } from '@/types'
 
 export function filterAndSortTasks(
@@ -30,4 +31,24 @@ export function computeTaskStats(tasks: readonly Task[]): TaskStats {
     },
     { total: 0, completed: 0, pending: 0, highPriority: 0 },
   )
+}
+
+/** Sort order is excluded: it always has a value, so it is never "active". */
+export function hasActiveFilters(filters: TaskFilters): boolean {
+  return (
+    filters.search !== DEFAULT_FILTERS.search ||
+    filters.status !== DEFAULT_FILTERS.status ||
+    filters.priority !== DEFAULT_FILTERS.priority
+  )
+}
+
+/** The soonest incomplete tasks, for the dashboard's "up next" panel. */
+export function selectUpcomingTasks(
+  tasks: readonly Task[],
+  limit: number,
+): Task[] {
+  return tasks
+    .filter((task) => task.status !== 'completed')
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .slice(0, limit)
 }

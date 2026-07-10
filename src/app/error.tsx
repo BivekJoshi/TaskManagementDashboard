@@ -5,11 +5,10 @@ import { useEffect } from 'react'
 import { ErrorState } from '@/components/common/error-state'
 
 /**
- * Catches render-time crashes anywhere below the root layout. Data-fetching
- * failures are handled locally by `ErrorState` inside each feature; this is the
- * last resort for the ones nothing else caught.
+ * Last resort for render-time crashes. Data-fetching failures are handled
+ * locally by `ErrorState` inside each feature.
  */
-export default function GlobalError({
+export default function RouteError({
   error,
   reset,
 }: {

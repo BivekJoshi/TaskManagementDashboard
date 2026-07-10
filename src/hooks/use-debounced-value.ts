@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-/**
- * Trailing-edge debounce. Returns `value` only after it has stopped changing
- * for `delay` ms, so a fast typist dispatches one filter update instead of one
- * per keystroke.
- */
+/** Trailing-edge debounce: returns `value` once it has been still for `delay` ms. */
 export function useDebouncedValue<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value)
 

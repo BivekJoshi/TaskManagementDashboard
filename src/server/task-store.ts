@@ -1,12 +1,9 @@
 import type { Task, TaskDraft } from '@/types'
 
 /**
- * In-memory store standing in for a real database.
- *
- * The module instance is reused across requests within a single server process,
- * so mutations survive between calls during `next dev` and on a single-instance
- * deploy. Data resets on server restart, and a multi-instance serverless deploy
- * would see divergent copies. That is an accepted limitation of the mock.
+ * In-memory store standing in for a database. The module instance is shared
+ * across requests in one server process, so mutations survive between calls but
+ * reset on restart, and a multi-instance deploy would see divergent copies.
  */
 
 const SEED_TASKS: Task[] = [
@@ -91,7 +88,7 @@ const SEED_TASKS: Task[] = [
     id: 'tsk_08',
     title: 'Draft Q3 accessibility roadmap',
     description:
-      'Prioritise the axe violations by reach. Colour contrast on the badges and the missing form labels look like the cheapest wins.',
+      'Prioritize the axe violations by reach. Color contrast on the badges and the missing form labels look like the cheapest wins.',
     status: 'todo',
     priority: 'low',
     dueDate: '2026-07-28',

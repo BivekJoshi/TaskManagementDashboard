@@ -1,5 +1,4 @@
-import type { TaskFilters } from '@/types'
-import type { TaskPriority, TaskStatus } from '@/types'
+import type { TaskFilters, TaskPriority, TaskStatus } from '@/types'
 
 export const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: 'To Do',
@@ -14,9 +13,8 @@ export const PRIORITY_LABELS: Record<TaskPriority, string> = {
 }
 
 /**
- * Badge classes are hand-picked rather than derived from the shadcn palette:
- * status and priority need to stay distinguishable in both themes, and the
- * neutral base color would collapse them into the same grey.
+ * Hand-picked rather than derived from the shadcn palette, whose neutral base
+ * color would render every status and priority as the same grey.
  */
 export const STATUS_BADGE_CLASS: Record<TaskStatus, string> = {
   todo: 'border-transparent bg-slate-500/15 text-slate-700 dark:text-slate-300',
@@ -40,5 +38,7 @@ export const DEFAULT_FILTERS: TaskFilters = {
   sortOrder: 'asc',
 }
 
-/** Delay before the search box commits a keystroke to the filters slice. */
 export const SEARCH_DEBOUNCE_MS = 300
+
+/** How many tasks the dashboard's "up next" panel lists. */
+export const UPCOMING_TASK_COUNT = 5

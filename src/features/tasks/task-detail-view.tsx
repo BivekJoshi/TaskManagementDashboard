@@ -9,6 +9,7 @@ import {
   SearchXIcon,
   Trash2Icon,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 
 import { EmptyState } from '@/components/common/empty-state'
@@ -21,17 +22,18 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ROUTES } from '@/constants'
 import { PriorityBadge, StatusBadge } from '@/features/tasks/task-badges'
-import { listItemVariants, listVariants } from '@/lib/motion'
-import { cn } from '@/lib/utils'
-import { useGetTaskQuery } from '@/services/tasksApi'
-import { useAppDispatch } from '@/store/hooks'
-import { taskDeleteRequested, taskEditRequested } from '@/store/slices/uiSlice'
 import {
   describeDueDate,
   formatDueDate,
+  formatTimestamp,
   isOverdue,
-  normaliseError,
-} from '@/utils'
+} from '@/lib/date'
+import { isNotFoundError, normalizeError } from '@/lib/errors'
+import { listItemVariants, listVariants } from '@/lib/motion'
+import { cn } from '@/lib/utils'
+import { useGetTaskQuery } from '@/services/tasks-api'
+import { useAppDispatch } from '@/store/hooks'
+import { taskDeleteRequested, taskEditRequested } from '@/store/slices/ui-slice'
 
 function DetailSkeleton() {
   return (
@@ -58,7 +60,7 @@ function MetaRow({
   children,
   emphasis = false,
 }: {
-  icon: typeof CalendarIcon
+  icon: LucideIcon
   label: string
   children: React.ReactNode
   emphasis?: boolean
@@ -78,62 +80,70 @@ function MetaRow({
   )
 }
 
+const BackButton = () => (
+  <Button variant="ghost" size="sm" asChild>
+    <Link href={ROUTES.tasks}>
+      <ArrowLeftIcon className="size-4" aria-hidden />
+      <span className="hidden sm:inline">All tasks</span>
+    </Link>
+  </Button>
+)
+
+/** Header plus a single panel, shared by the loading and error branches. */
+function DetailShell({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <Header title="Task" action={<BackButton />} />
+      <PageTransition className="mx-auto w-full max-w-3xl">
+        {children}
+      </PageTransition>
+    </>
+  )
+}
+
 export function TaskDetailView({ taskId }: { taskId: string }) {
   const dispatch = useAppDispatch()
   const {
     data: task,
     isLoading,
+    isFetching,
     error,
     refetch,
-    isFetching,
   } = useGetTaskQuery(taskId)
-
-  const backButton = (
-    <Button variant="ghost" size="sm" asChild>
-      <Link href={ROUTES.tasks}>
-        <ArrowLeftIcon className="size-4" aria-hidden />
-        <span className="hidden sm:inline">All tasks</span>
-      </Link>
-    </Button>
-  )
 
   if (isLoading) {
     return (
-      <>
-        <Header title="Task" action={backButton} />
-        <PageTransition className="mx-auto w-full max-w-3xl">
-          <DetailSkeleton />
-        </PageTransition>
-      </>
+      <DetailShell>
+        <DetailSkeleton />
+      </DetailShell>
     )
   }
 
   if (error) {
-    const normalised = normaliseError(error)
-    // A 404 here means the task was deleted or the id was mistyped — a dead end
-    // rather than a failure, so it reads as an empty state, not an alarm.
-    const isMissing = 'status' in error && error.status === 404
+    // A 404 means the task was deleted or the id was mistyped: a dead end rather
+    // than a failure, so it reads as an empty state instead of an alarm.
+    if (isNotFoundError(error)) {
+      return (
+        <DetailShell>
+          <EmptyState
+            icon={SearchXIcon}
+            title="That task no longer exists"
+            description="It may have been deleted. Head back to the task list to see what's left."
+          />
+        </DetailShell>
+      )
+    }
 
+    const { message, variant } = normalizeError(error)
     return (
-      <>
-        <Header title="Task" action={backButton} />
-        <PageTransition className="mx-auto w-full max-w-3xl">
-          {isMissing ? (
-            <EmptyState
-              icon={SearchXIcon}
-              title="That task no longer exists"
-              description="It may have been deleted. Head back to the task list to see what's left."
-            />
-          ) : (
-            <ErrorState
-              description={normalised.message}
-              variant={normalised.variant}
-              onRetry={refetch}
-              isRetrying={isFetching}
-            />
-          )}
-        </PageTransition>
-      </>
+      <DetailShell>
+        <ErrorState
+          description={message}
+          variant={variant}
+          onRetry={refetch}
+          isRetrying={isFetching}
+        />
+      </DetailShell>
     )
   }
 
@@ -144,7 +154,7 @@ export function TaskDetailView({ taskId }: { taskId: string }) {
 
   return (
     <>
-      <Header title="Task" action={backButton} />
+      <Header title="Task" action={<BackButton />} />
 
       <PageTransition className="mx-auto w-full max-w-3xl">
         <motion.div variants={listVariants} initial="hidden" animate="visible">
@@ -192,16 +202,15 @@ export function TaskDetailView({ taskId }: { taskId: string }) {
                       <time dateTime={task.dueDate}>
                         {formatDueDate(task.dueDate)}
                       </time>
-                      <span className="text-muted-foreground ml-2 font-normal">
-                        {isComplete ? '' : `· ${describeDueDate(task.dueDate)}`}
-                      </span>
+                      {isComplete ? null : (
+                        <span className="text-muted-foreground ml-2 font-normal">
+                          · {describeDueDate(task.dueDate)}
+                        </span>
+                      )}
                     </MetaRow>
                     <MetaRow icon={ClockIcon} label="Last updated">
                       <time dateTime={task.updatedAt}>
-                        {new Date(task.updatedAt).toLocaleString(undefined, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}
+                        {formatTimestamp(task.updatedAt)}
                       </time>
                     </MetaRow>
                   </div>

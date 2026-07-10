@@ -14,8 +14,8 @@ import { TaskTable } from '@/features/tasks/task-table'
 import { useFilteredTasks } from '@/hooks'
 import { listVariants } from '@/lib/motion'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { filtersReset } from '@/store/slices/filtersSlice'
-import { taskCreateRequested } from '@/store/slices/uiSlice'
+import { filtersReset } from '@/store/slices/filters-slice'
+import { taskCreateRequested } from '@/store/slices/ui-slice'
 
 export function TaskList() {
   const dispatch = useAppDispatch()

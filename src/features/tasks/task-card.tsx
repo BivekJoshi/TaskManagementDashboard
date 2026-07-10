@@ -1,48 +1,21 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import {
-  CalendarIcon,
-  CheckIcon,
-  MoreHorizontalIcon,
-  PencilIcon,
-  Trash2Icon,
-  UndoIcon,
-} from 'lucide-react'
+import { CalendarIcon } from 'lucide-react'
 import Link from 'next/link'
 
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { ROUTES } from '@/constants'
+import { TaskActionsMenu } from '@/features/tasks/task-actions-menu'
 import { PriorityBadge, StatusBadge } from '@/features/tasks/task-badges'
+import { describeDueDate, formatDueDate, isOverdue } from '@/lib/date'
 import { listItemVariants, springy } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { useUpdateTaskMutation } from '@/services/tasksApi'
-import { useAppDispatch } from '@/store/hooks'
-import { taskDeleteRequested, taskEditRequested } from '@/store/slices/uiSlice'
 import type { Task } from '@/types'
-import { describeDueDate, formatDueDate, isOverdue } from '@/utils'
 
 export function TaskCard({ task }: { task: Task }) {
-  const dispatch = useAppDispatch()
-  const [updateTask] = useUpdateTaskMutation()
-
   const isComplete = task.status === 'completed'
   const overdue = !isComplete && isOverdue(task.dueDate)
-
-  function toggleComplete() {
-    updateTask({
-      id: task.id,
-      status: isComplete ? 'todo' : 'completed',
-    })
-  }
 
   return (
     <motion.div
@@ -62,8 +35,8 @@ export function TaskCard({ task }: { task: Task }) {
         <CardHeader className="gap-1.5 pr-2">
           <div className="flex items-start justify-between gap-2">
             <CardTitle className="text-base leading-snug">
-              {/* The link spans the card via ::after so the whole surface is
-                  clickable, while the menu below stays independently focusable. */}
+              {/* The link spans the card via ::after, so the whole surface is
+                  clickable while the menu stays independently focusable. */}
               <Link
                 href={ROUTES.task(task.id)}
                 className={cn(
@@ -76,42 +49,7 @@ export function TaskCard({ task }: { task: Task }) {
               </Link>
             </CardTitle>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Actions for ${task.title}`}
-                  className="relative z-10 -mt-1 size-8 shrink-0"
-                >
-                  <MoreHorizontalIcon className="size-4" aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem onSelect={toggleComplete}>
-                  {isComplete ? (
-                    <UndoIcon className="size-4" aria-hidden />
-                  ) : (
-                    <CheckIcon className="size-4" aria-hidden />
-                  )}
-                  {isComplete ? 'Mark as to do' : 'Mark complete'}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={() => dispatch(taskEditRequested(task.id))}
-                >
-                  <PencilIcon className="size-4" aria-hidden />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  variant="destructive"
-                  onSelect={() => dispatch(taskDeleteRequested(task.id))}
-                >
-                  <Trash2Icon className="size-4" aria-hidden />
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <TaskActionsMenu task={task} className="relative z-10 -mt-1" />
           </div>
 
           <p

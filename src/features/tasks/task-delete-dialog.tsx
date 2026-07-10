@@ -6,10 +6,10 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { ROUTES } from '@/constants'
 import { useCachedTask } from '@/hooks'
-import { useDeleteTaskMutation } from '@/services/tasksApi'
+import { normalizeError } from '@/lib/errors'
+import { useDeleteTaskMutation } from '@/services/tasks-api'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { taskDeleteDialogClosed } from '@/store/slices/uiSlice'
-import { normaliseError } from '@/utils'
+import { taskDeleteDialogClosed } from '@/store/slices/ui-slice'
 
 export function TaskDeleteDialog() {
   const dispatch = useAppDispatch()
@@ -20,14 +20,13 @@ export function TaskDeleteDialog() {
   const selectedTaskId = useAppSelector((state) => state.ui.selectedTaskId)
 
   const task = useCachedTask(selectedTaskId)
-
   const [deleteTask, { isLoading }] = useDeleteTaskMutation()
 
   async function handleConfirm() {
     if (!selectedTaskId) return
 
-    // Captured before the request: navigating away after deletion would
-    // otherwise race the optimistic cache removal and flash a 404 detail page.
+    // Captured before the request: navigating away afterwards would race the
+    // optimistic cache removal and flash a 404 detail page.
     const onDetailPage = pathname === ROUTES.task(selectedTaskId)
 
     try {
@@ -37,9 +36,7 @@ export function TaskDeleteDialog() {
       if (onDetailPage) router.replace(ROUTES.tasks)
     } catch (error) {
       toast.error('Could not delete task', {
-        description: normaliseError(
-          error as Parameters<typeof normaliseError>[0],
-        ).message,
+        description: normalizeError(error).message,
       })
     }
   }

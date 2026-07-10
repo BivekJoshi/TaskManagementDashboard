@@ -7,11 +7,11 @@ export const ROUTES = {
   task: (id: string) => `/tasks/${id}`,
 } as const
 
-/** Key used by redux-persist. Bump to invalidate stale persisted shapes. */
+/** Bump `PERSIST_VERSION` to invalidate stale persisted state. */
 export const PERSIST_KEY = 'taskflow'
 export const PERSIST_VERSION = 1
 
-/** The mock backend accepts any password; these prefill the login form. */
+/** The mock backend accepts any credentials; these prefill the login form. */
 export const DEMO_CREDENTIALS = {
   email: 'demo@taskflow.dev',
   password: 'password',

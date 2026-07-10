@@ -7,10 +7,9 @@ import { pageVariants } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 /**
- * Re-keying on the pathname remounts the subtree on navigation, which replays
- * the enter animation. An `AnimatePresence` exit is deliberately omitted: the
- * App Router swaps the tree before an exit could finish, so it would only add
- * a stutter.
+ * Re-keying on the pathname remounts the subtree, replaying the enter animation
+ * on navigation. There is no exit animation: the App Router swaps the tree
+ * before one could finish, so it would only add a stutter.
  */
 export function PageTransition({
   children,

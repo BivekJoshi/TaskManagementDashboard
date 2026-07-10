@@ -1,18 +1,17 @@
 'use client'
 
 import { ErrorState } from '@/components/common/error-state'
-import { NewTaskButton } from '@/components/layout/app-shell'
 import { Header } from '@/components/layout/header'
 import { PageTransition } from '@/components/layout/page-transition'
 import { SummaryCards } from '@/features/dashboard/summary-cards'
 import { UpcomingTasks } from '@/features/dashboard/upcoming-tasks'
-import { useFilteredTasks, useTaskStats } from '@/hooks'
+import { NewTaskButton } from '@/features/tasks/new-task-button'
+import { useTaskStats } from '@/hooks'
 import { useAppSelector } from '@/store/hooks'
 
 export function DashboardView() {
   const user = useAppSelector((state) => state.auth.user)
-  const { stats, isLoading, error, refetch } = useTaskStats()
-  const { tasks, isFetching } = useFilteredTasks()
+  const { tasks, stats, isLoading, isFetching, error, refetch } = useTaskStats()
 
   const firstName = user?.name.split(' ')[0] ?? 'there'
 

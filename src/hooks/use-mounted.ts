@@ -6,13 +6,9 @@ import { useSyncExternalStore } from 'react'
 const noopSubscribe = () => () => {}
 
 /**
- * False during server render and the hydration pass, true afterwards. Guards UI
- * whose markup depends on browser-only state (resolved theme, media queries)
- * that the server cannot know.
- *
- * `useSyncExternalStore` gives React separate server and client snapshots, so
- * this needs no effect and no cascading re-render — unlike the `useState` +
- * `useEffect` idiom it replaces.
+ * False during the server render and the hydration pass, true afterwards. Guards
+ * UI whose markup depends on browser-only state the server cannot know, such as
+ * the resolved theme.
  */
 export function useMounted(): boolean {
   return useSyncExternalStore(

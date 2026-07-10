@@ -33,9 +33,9 @@ export const tasksApi = api.injectEndpoints({
         method: 'PATCH',
         body: patch,
       }),
-      // Status changes are toggled straight from the list, so the edit needs to
-      // land instantly. Both cached shapes are patched, then rolled back
-      // together if the request fails.
+      // Completion is toggled straight from the list, so the edit has to land
+      // instantly. Patch both cached shapes, rolling both back if the request
+      // fails.
       async onQueryStarted({ id, ...patch }, { dispatch, queryFulfilled }) {
         const patchList = dispatch(
           tasksApi.util.updateQueryData('getTasks', undefined, (draft) => {
@@ -56,10 +56,8 @@ export const tasksApi = api.injectEndpoints({
           patchDetail.undo()
         }
       },
-      // `updatedAt` is server-assigned, so reconcile against the server rather
-      // than trusting the optimistic copy. Because `getTasks` also provides a
-      // per-id tag, this refetches the list alongside the detail view; the
-      // optimistic patch is what covers the gap until they land.
+      // `updatedAt` is server-assigned, so reconcile against the server instead
+      // of trusting the optimistic copy. The patch above covers the gap.
       invalidatesTags: (_result, error, { id }) =>
         error ? [] : [{ type: 'Task', id }],
     }),
@@ -80,8 +78,8 @@ export const tasksApi = api.injectEndpoints({
           patchList.undo()
         }
       },
-      // No invalidation: the optimistic removal already matches the server on
-      // success, and a refetch would only re-download the remaining tasks.
+      // No invalidation: on success the optimistic removal already matches the
+      // server, and a refetch would only re-download the remaining tasks.
     }),
   }),
 })

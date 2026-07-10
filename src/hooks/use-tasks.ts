@@ -2,23 +2,31 @@
 
 import { useMemo } from 'react'
 
-import { tasksApi, useGetTasksQuery } from '@/services/tasksApi'
+import { normalizeError } from '@/lib/errors'
+import { computeTaskStats, filterAndSortTasks } from '@/lib/tasks'
+import { tasksApi, useGetTasksQuery } from '@/services/tasks-api'
 import { useAppSelector } from '@/store/hooks'
-import type { Task, TaskFilters } from '@/types'
-import { computeTaskStats, filterAndSortTasks, normaliseError } from '@/utils'
+import type { Task } from '@/types'
 
 /**
- * Reads the task list straight from the RTK Query cache and derives the visible
- * subset from the filters slice.
- *
- * Server data is never copied into a slice. Filters are the only thing Redux
- * owns here, which is what keeps the two from drifting out of sync.
+ * The task list, read straight from the RTK Query cache. Server data is never
+ * copied into a slice, which is what keeps the two from drifting out of sync.
  */
+export function useTasks() {
+  const query = useGetTasksQuery()
+  const tasks = useMemo<readonly Task[]>(() => query.data ?? [], [query.data])
+
+  return {
+    ...query,
+    tasks,
+    error: query.error ? normalizeError(query.error) : undefined,
+  }
+}
+
+/** The task list narrowed to whatever the filters slice currently allows. */
 export function useFilteredTasks() {
   const filters = useAppSelector((state) => state.filters)
-  const query = useGetTasksQuery()
-
-  const tasks = useMemo<readonly Task[]>(() => query.data ?? [], [query.data])
+  const { tasks, ...query } = useTasks()
 
   const visibleTasks = useMemo(
     () => filterAndSortTasks(tasks, filters),
@@ -27,41 +35,36 @@ export function useFilteredTasks() {
 
   return {
     ...query,
-    filters: filters as TaskFilters,
     tasks,
+    filters,
     visibleTasks,
     /** True when tasks exist but every one was filtered away. */
     isFilteredEmpty: tasks.length > 0 && visibleTasks.length === 0,
-    error: query.error ? normaliseError(query.error) : undefined,
   }
 }
 
+/** Dashboard stats, derived from the same cache rather than fetched separately. */
+export function useTaskStats() {
+  const { tasks, ...query } = useTasks()
+  const stats = useMemo(() => computeTaskStats(tasks), [tasks])
+
+  return { ...query, tasks, stats }
+}
+
 /**
- * Reads a task out of whichever cache already holds it, without subscribing to
- * a new request. The dialogs use this: they render over a list or a detail page
- * that has already fetched the task, so firing another query to learn its title
- * would be wasted work. Returns undefined if neither cache has it.
+ * Reads a task from whichever cache already holds it, without subscribing to a
+ * new request. The dialogs render over a list or detail page that has already
+ * fetched the task, so a second query to learn its title would be wasted work.
  */
 export function useCachedTask(id: string | null): Task | undefined {
   return useAppSelector((state) => {
     if (!id) return undefined
+
     const fromDetail = tasksApi.endpoints.getTask.select(id)(state).data
     if (fromDetail) return fromDetail
+
     return tasksApi.endpoints.getTasks
       .select()(state)
       .data?.find((task) => task.id === id)
   })
-}
-
-/** Dashboard stats are derived from the same cache, never fetched separately. */
-export function useTaskStats() {
-  const query = useGetTasksQuery()
-  const stats = useMemo(() => computeTaskStats(query.data ?? []), [query.data])
-
-  return {
-    stats,
-    isLoading: query.isLoading,
-    error: query.error ? normaliseError(query.error) : undefined,
-    refetch: query.refetch,
-  }
 }

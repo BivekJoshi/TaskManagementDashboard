@@ -6,12 +6,9 @@ export const metadata: Metadata = {
   title: 'Task details',
 }
 
-/** `params` is a Promise in this version of Next.js and must be awaited. */
 export default async function TaskDetailPage({
   params,
-}: {
-  params: Promise<{ id: string }>
-}) {
+}: PageProps<'/tasks/[id]'>) {
   const { id } = await params
   return <TaskDetailView taskId={id} />
 }

@@ -3,8 +3,8 @@ import type { WebStorage } from 'redux-persist/lib/types'
 
 /**
  * `redux-persist` reaches for `localStorage` at import time, which throws during
- * server rendering. This no-op storage stands in on the server; the real one
- * takes over in the browser. Without it the App Router build fails outright.
+ * server rendering and fails the build. This no-op stands in on the server; the
+ * real storage takes over in the browser.
  */
 function createNoopStorage(): WebStorage {
   return {

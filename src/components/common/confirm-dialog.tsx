@@ -1,5 +1,6 @@
 'use client'
 
+import { Spinner } from '@/components/common/spinner'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,7 +11,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Spinner } from '@/components/common/loading'
 import { cn } from '@/lib/utils'
 
 interface ConfirmDialogProps {
@@ -20,16 +20,12 @@ interface ConfirmDialogProps {
   description: React.ReactNode
   confirmLabel?: string
   cancelLabel?: string
-  /** Styles the confirm button as destructive and reddens its focus ring. */
   destructive?: boolean
   isPending?: boolean
   onConfirm: () => void
 }
 
-/**
- * Generic confirmation gate. Kept free of any task vocabulary so it can guard
- * a delete, a bulk action, or a sign-out equally well.
- */
+/** Carries no task vocabulary, so it can guard a delete or a sign-out equally. */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -55,8 +51,8 @@ export function ConfirmDialog({
           <AlertDialogAction
             disabled={isPending}
             onClick={(event) => {
-              // The dialog closes itself on action click; the caller decides
-              // when to dismiss so a failed request can keep it open.
+              // Suppress the dialog's own close so the caller can keep it open
+              // when the request fails.
               event.preventDefault()
               onConfirm()
             }}

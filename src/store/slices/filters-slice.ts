@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 
 import { DEFAULT_FILTERS } from '@/constants'
-import type { SortOrder, TaskFilters, TaskPriority, TaskStatus } from '@/types'
+import type { TaskPriority, TaskStatus } from '@/types'
 
 const filtersSlice = createSlice({
   name: 'filters',
@@ -17,9 +17,6 @@ const filtersSlice = createSlice({
     priorityFilterChanged(state, action: PayloadAction<TaskPriority | 'all'>) {
       state.priority = action.payload
     },
-    sortOrderChanged(state, action: PayloadAction<SortOrder>) {
-      state.sortOrder = action.payload
-    },
     sortOrderToggled(state) {
       state.sortOrder = state.sortOrder === 'asc' ? 'desc' : 'asc'
     },
@@ -33,17 +30,8 @@ export const {
   searchChanged,
   statusFilterChanged,
   priorityFilterChanged,
-  sortOrderChanged,
   sortOrderToggled,
   filtersReset,
 } = filtersSlice.actions
-export const filtersReducer = filtersSlice.reducer
 
-/** True when any filter deviates from the default — drives the "Clear" button. */
-export function hasActiveFilters(filters: TaskFilters): boolean {
-  return (
-    filters.search !== DEFAULT_FILTERS.search ||
-    filters.status !== DEFAULT_FILTERS.status ||
-    filters.priority !== DEFAULT_FILTERS.priority
-  )
-}
+export const filtersReducer = filtersSlice.reducer

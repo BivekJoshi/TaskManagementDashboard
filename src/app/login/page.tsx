@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
 import { ThemeToggle } from '@/components/layout/theme-toggle'
-import { GuestGuard } from '@/features/auth/auth-guard'
 import { LoginForm } from '@/features/auth/login-form'
+import { GuestGuard } from '@/features/auth/route-guards'
 
 export const metadata: Metadata = {
   title: 'Sign in',

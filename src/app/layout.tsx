@@ -7,7 +7,7 @@ import { APP_NAME } from '@/constants'
 import './globals.css'
 
 // `globals.css` maps `--font-sans` into Tailwind's theme, so the variable name
-// here has to match it rather than the scaffold's `--font-geist-sans`.
+// has to match it rather than the scaffold's `--font-geist-sans`.
 const geistSans = Geist({
   variable: '--font-sans',
   subsets: ['latin'],
@@ -27,11 +27,7 @@ export const metadata: Metadata = {
     'Browse, create, and manage tasks across status, priority, and due date.',
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     // `suppressHydrationWarning` is required by next-themes: its inline script
     // sets the theme class on <html> before React hydrates, so the server markup
