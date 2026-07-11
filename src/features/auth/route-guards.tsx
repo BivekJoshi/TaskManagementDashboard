@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
-import { LoadingScreen } from '@/components/common/loading-screen'
+import { LoadingScreen } from '@/components/common/loading'
 import { ROUTES } from '@/constants'
 import { useAppSelector } from '@/store/hooks'
 

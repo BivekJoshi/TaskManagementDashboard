@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { FormField, errorId } from '@/components/common/form-field'
-import { Spinner } from '@/components/common/spinner'
+import { Spinner } from '@/components/common/loading'
 import { Button } from '@/components/ui/button'
 import {
   Card,
