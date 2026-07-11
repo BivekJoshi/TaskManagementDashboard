@@ -12,7 +12,7 @@ function countLabel(
   visible: number,
   isLoading: boolean,
 ): string {
-  if (isLoading) return 'Loading your tasks…'
+  if (isLoading) return 'Loading tasks...'
   if (visible === total) return `${total} ${total === 1 ? 'task' : 'tasks'}`
   return `${visible} of ${total} tasks`
 }

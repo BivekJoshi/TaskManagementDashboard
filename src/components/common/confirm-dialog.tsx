@@ -61,7 +61,7 @@ export function ConfirmDialog({
                 'bg-destructive hover:bg-destructive/90 focus-visible:ring-destructive/30 text-white',
             )}
           >
-            {isPending ? <Spinner label={`${confirmLabel}…`} /> : null}
+            {isPending ? <Spinner label={`${confirmLabel}...`} /> : null}
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -163,8 +163,8 @@ export function TaskFormDialog() {
           <DialogTitle>{isEditing ? 'Edit task' : 'New task'}</DialogTitle>
           <DialogDescription>
             {isEditing
-              ? 'Update the details below. Changes apply immediately.'
-              : 'Give the task a title and a due date. The rest can wait.'}
+              ? 'Update the task details below.'
+              : 'Add a title and due date. Everything else is optional.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -176,7 +176,7 @@ export function TaskFormDialog() {
           <FormField id="title" label="Title" error={errors.title?.message}>
             <Input
               id="title"
-              placeholder="Ship the release notes"
+              placeholder="Task title"
               aria-invalid={Boolean(errors.title)}
               aria-describedby={errors.title ? errorId('title') : undefined}
               {...register('title')}
@@ -191,7 +191,7 @@ export function TaskFormDialog() {
             <Textarea
               id="description"
               rows={3}
-              placeholder="Optional context, links, acceptance criteria…"
+              placeholder="Optional details"
               aria-invalid={Boolean(errors.description)}
               aria-describedby={
                 errors.description ? errorId('description') : undefined

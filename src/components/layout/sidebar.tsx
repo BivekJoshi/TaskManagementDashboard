@@ -1,6 +1,5 @@
 'use client'
 
-import { CheckCircle2Icon } from 'lucide-react'
 import Link from 'next/link'
 
 import { NavLinks } from '@/components/layout/nav-links'
@@ -16,15 +15,11 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
       onClick={onNavigate}
       className="focus-visible:ring-ring flex items-center gap-2 rounded-md px-1 py-1 focus-visible:ring-2 focus-visible:outline-none"
     >
-      <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg">
-        <CheckCircle2Icon className="size-4.5" aria-hidden />
-      </span>
       <span className="text-base font-semibold tracking-tight">{APP_NAME}</span>
     </Link>
   )
 }
 
-/** Persistent rail, desktop only. `MobileSidebar` is the small-screen equivalent. */
 export function Sidebar() {
   return (
     <aside className="bg-sidebar hidden w-60 shrink-0 flex-col gap-6 border-r p-4 lg:flex">

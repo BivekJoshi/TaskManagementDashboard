@@ -127,8 +127,8 @@ export function TaskDetailView({ taskId }: { taskId: string }) {
         <DetailShell>
           <EmptyState
             icon={SearchXIcon}
-            title="That task no longer exists"
-            description="It may have been deleted. Head back to the task list to see what's left."
+            title="Task not found"
+            description="It may have been deleted. Go back to the task list."
           />
         </DetailShell>
       )
@@ -186,7 +186,7 @@ export function TaskDetailView({ taskId }: { taskId: string }) {
                     </p>
                   ) : (
                     <p className="text-muted-foreground text-sm italic">
-                      No description was added.
+                      No description.
                     </p>
                   )}
                 </section>

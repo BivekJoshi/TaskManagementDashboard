@@ -113,7 +113,7 @@ export function TaskFiltersBar() {
           type="search"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Search tasks by title…   (press /)"
+          placeholder="Search tasks..."
           aria-label="Search tasks by title"
           className="pl-9"
         />

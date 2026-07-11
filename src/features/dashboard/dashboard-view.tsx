@@ -19,14 +19,14 @@ export function DashboardView() {
     <>
       <Header
         title={`Welcome back, ${firstName}`}
-        description="Here's where everything stands today."
+        description="Overview of your tasks."
         action={<NewTaskButton />}
       />
 
       <PageTransition className="flex flex-col gap-6">
         {error ? (
           <ErrorState
-            title="We couldn't load your tasks"
+            title="Couldn't load tasks"
             description={error.message}
             variant={error.variant}
             onRetry={refetch}

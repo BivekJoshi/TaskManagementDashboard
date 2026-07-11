@@ -42,7 +42,7 @@ export function ErrorState({
               className={cn('size-4', isRetrying && 'animate-spin')}
               aria-hidden
             />
-            {isRetrying ? 'Retrying…' : 'Try again'}
+            {isRetrying ? 'Retrying...' : 'Try again'}
           </Button>
         ) : undefined
       }

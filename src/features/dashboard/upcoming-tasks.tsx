@@ -82,9 +82,7 @@ export function UpcomingTasks({
     <Card>
       <CardHeader>
         <CardTitle>Up next</CardTitle>
-        <CardDescription>
-          Your soonest incomplete tasks, ordered by due date.
-        </CardDescription>
+        <CardDescription>Incomplete tasks, sorted by due date.</CardDescription>
         <CardAction>
           <Button variant="ghost" size="sm" asChild>
             <Link href={ROUTES.tasks}>
@@ -101,7 +99,7 @@ export function UpcomingTasks({
         ) : upcoming.length === 0 ? (
           <EmptyState
             icon={PartyPopperIcon}
-            title="Nothing outstanding"
+            title="No upcoming tasks"
             description="Every task is complete."
             className="border-0 py-10"
           />

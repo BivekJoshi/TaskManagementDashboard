@@ -40,7 +40,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     <RouteGuard
       allowed={isAuthenticated}
       redirectTo={ROUTES.login}
-      label="Checking your session…"
+      label="Checking session..."
     >
       {children}
     </RouteGuard>
@@ -55,7 +55,7 @@ export function GuestGuard({ children }: { children: React.ReactNode }) {
     <RouteGuard
       allowed={!isAuthenticated}
       redirectTo={ROUTES.dashboard}
-      label="Taking you to your dashboard…"
+      label="Redirecting..."
     >
       {children}
     </RouteGuard>

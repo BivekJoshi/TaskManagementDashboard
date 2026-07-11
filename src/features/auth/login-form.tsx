@@ -48,7 +48,7 @@ export function LoginForm() {
       toast.success(`Welcome back, ${result.user.name}`)
       router.replace(ROUTES.dashboard)
     } catch (error) {
-      toast.error('Could not sign you in', {
+      toast.error('Could not sign in', {
         description: normalizeError(error).message,
       })
     }
@@ -63,12 +63,9 @@ export function LoginForm() {
     >
       <Card>
         <CardHeader className="items-center text-center">
-          <span className="bg-primary text-primary-foreground mx-auto mb-3 flex size-11 items-center justify-center rounded-xl">
-            <CheckCircle2Icon className="size-6" aria-hidden />
-          </span>
           <CardTitle className="text-xl">Sign in to {APP_NAME}</CardTitle>
           <CardDescription>
-            Any valid email and a six-character password will do.
+            Any valid email and a password of at least 6 characters.
           </CardDescription>
         </CardHeader>
 
@@ -109,16 +106,11 @@ export function LoginForm() {
 
             <Button type="submit" disabled={isLoading} className="mt-2 w-full">
               {isLoading ? <Spinner label="Signing in" /> : null}
-              {isLoading ? 'Signing in…' : 'Sign in'}
+              {isLoading ? 'Signing in...' : 'Sign in'}
             </Button>
           </form>
         </CardContent>
       </Card>
-
-      <p className="text-muted-foreground mt-6 text-center text-xs">
-        Demo credentials are prefilled. Authentication is mocked, and no account
-        is created.
-      </p>
     </motion.div>
   )
 }

@@ -23,10 +23,7 @@ export default function RouteError({
     <div className="flex min-h-screen items-center justify-center p-6">
       <ErrorState
         title="Something broke"
-        description={
-          error.message ||
-          'An unexpected error stopped this page from rendering.'
-        }
+        description={error.message || 'This page failed to render.'}
         onRetry={reset}
         className="max-w-md"
       />

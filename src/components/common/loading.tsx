@@ -29,7 +29,7 @@ interface LoadingScreenProps {
 
 /** Centered spinner for whole-panel loads where no skeleton shape fits. */
 export function LoadingScreen({
-  label = 'Loading…',
+  label = 'Loading...',
   className,
 }: LoadingScreenProps) {
   return (

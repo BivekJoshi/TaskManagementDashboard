@@ -49,7 +49,7 @@ export function TaskList() {
       <EmptyState
         icon={FilterXIcon}
         title="No tasks match your filters"
-        description="Try a different search term, or widen the status and priority filters."
+        description="Try adjusting your search or filters."
         action={{
           label: 'Clear filters',
           onClick: () => dispatch(filtersReset()),
@@ -63,7 +63,7 @@ export function TaskList() {
       <EmptyState
         icon={ListTodoIcon}
         title="No tasks yet"
-        description="Create your first task to start tracking what needs doing."
+        description="Create a task to get started."
         action={{
           label: 'Create a task',
           onClick: () => dispatch(taskCreateRequested()),

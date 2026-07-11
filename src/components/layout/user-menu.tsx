@@ -83,7 +83,7 @@ export function UserMenu() {
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Log out?"
-        description="You'll be returned to the login page. Your filters and preferences are kept."
+        description="You'll be signed out and returned to the login page."
         confirmLabel="Log out"
         onConfirm={handleLogout}
       />
